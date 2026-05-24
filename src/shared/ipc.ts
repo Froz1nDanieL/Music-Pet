@@ -18,6 +18,8 @@ export interface MusicPetApi {
     onSnapshot: (listener: (snapshot: MediaSnapshot) => void) => () => void;
   };
   ui: {
+    openSettings: () => Promise<void>;
+    closeSettings: () => Promise<void>;
     onMenuAction: (listener: (action: MenuAction) => void) => () => void;
     quit: () => Promise<void>;
   };

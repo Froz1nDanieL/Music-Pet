@@ -10,8 +10,10 @@ import { registerIpcHandlers } from "./ipc";
 import { MediaHelperService } from "./services/helper-service";
 import { applySettingsSideEffects } from "./services/settings-service";
 import { debounce } from "./services/debounce";
+import { openSettingsWindow, positionSettingsWindow } from "./settings-window";
 
 let mainWindow: BrowserWindow | null = null;
+let settingsWindow: BrowserWindow | null = null;
 let tray: Tray | null = null;
 let quitting = false;
 const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
@@ -62,6 +64,22 @@ async function bootstrap(): Promise<void> {
     mediaHelper,
     onSettingsChanged: (nextSettings) => {
       mainWindow?.webContents.send("settings:changed", nextSettings);
+      settingsWindow?.setAlwaysOnTop(nextSettings.alwaysOnTop, "screen-saver");
+      settingsWindow?.webContents.send("settings:changed", nextSettings);
+    },
+    openSettings: () => {
+      if (!mainWindow || mainWindow.isDestroyed()) {
+        return;
+      }
+
+      settingsWindow = openSettingsWindow(mainWindow, getSettings());
+      settingsWindow.once("closed", () => {
+        settingsWindow = null;
+      });
+    },
+    closeSettings: () => {
+      settingsWindow?.close();
+      settingsWindow = null;
     },
     quit: () => {
       quitting = true;
@@ -81,8 +99,16 @@ async function bootstrap(): Promise<void> {
       height: bounds.height
     });
   }, 200);
+  const followMainWindow = debounce(() => {
+    if (!mainWindow || !settingsWindow || settingsWindow.isDestroyed()) {
+      return;
+    }
+
+    positionSettingsWindow(settingsWindow, mainWindow);
+  }, 40);
 
   mainWindow.on("move", persistBounds);
+  mainWindow.on("move", followMainWindow);
   mainWindow.on("close", (event) => {
     if (quitting) {
       return;
@@ -100,7 +126,9 @@ async function bootstrap(): Promise<void> {
     window: mainWindow,
     isAlwaysOnTop: () => getSettings().alwaysOnTop,
     onOpenSettings: () => {
-      mainWindow?.webContents.send("ui:menu-action", "open-settings");
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        settingsWindow = openSettingsWindow(mainWindow, getSettings());
+      }
     },
     onToggleAlwaysOnTop: () => {
       const nextSettings = updateSettings({
@@ -110,6 +138,8 @@ async function bootstrap(): Promise<void> {
       if (mainWindow) {
         applySettingsSideEffects(mainWindow, nextSettings);
         mainWindow.webContents.send("settings:changed", nextSettings);
+        settingsWindow?.setAlwaysOnTop(nextSettings.alwaysOnTop, "screen-saver");
+        settingsWindow?.webContents.send("settings:changed", nextSettings);
       }
     },
     onQuit: () => {
@@ -130,6 +160,7 @@ async function bootstrap(): Promise<void> {
 
   app.on("before-quit", () => {
     quitting = true;
+    settingsWindow?.close();
     mediaHelper.stop();
     tray = null;
   });

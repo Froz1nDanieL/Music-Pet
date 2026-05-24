@@ -8,6 +8,8 @@ interface IpcOptions {
   window: BrowserWindow;
   mediaHelper: MediaHelperService;
   onSettingsChanged: (settings: AppSettings) => void;
+  openSettings: () => void;
+  closeSettings: () => void;
   quit: () => void;
 }
 
@@ -51,5 +53,13 @@ export function registerIpcHandlers(options: IpcOptions): void {
   ipcMain.handle("app:quit", () => {
     options.quit();
     app.quit();
+  });
+
+  ipcMain.handle("ui:openSettings", () => {
+    options.openSettings();
+  });
+
+  ipcMain.handle("ui:closeSettings", () => {
+    options.closeSettings();
   });
 }

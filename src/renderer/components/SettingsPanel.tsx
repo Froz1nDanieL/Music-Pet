@@ -51,20 +51,17 @@ export function SettingsPanel({ settings, onClose, onSave }: SettingsPanelProps)
   };
 
   return (
-    <aside className="settings-panel no-drag">
+    <section className="settings-panel no-drag">
       <div className="settings-header">
         <strong>桌宠设置</strong>
-        <button className="settings-close" onClick={onClose}>
+        <button className="settings-close" onClick={onClose} aria-label="关闭">
           关闭
         </button>
       </div>
 
       <label className="settings-field">
         <span>皮肤</span>
-        <select
-          value={draft.skinId}
-          onChange={(event) => setDraft((current) => ({ ...current, skinId: event.target.value }))}
-        >
+        <select value={draft.skinId} onChange={(event) => setDraft((current) => ({ ...current, skinId: event.target.value }))}>
           <option value="default">default</option>
         </select>
       </label>
@@ -153,19 +150,13 @@ export function SettingsPanel({ settings, onClose, onSave }: SettingsPanelProps)
               value={rule.keyword}
               onChange={(event) => updateRule(rule.id, "keyword", event.target.value)}
             />
-            <select
-              value={rule.field}
-              onChange={(event) => updateRule(rule.id, "field", event.target.value as RuleMatchField)}
-            >
+            <select value={rule.field} onChange={(event) => updateRule(rule.id, "field", event.target.value as RuleMatchField)}>
               <option value="any">任意字段</option>
               <option value="title">歌曲名</option>
               <option value="artist">歌手</option>
               <option value="album">专辑</option>
             </select>
-            <select
-              value={rule.mode}
-              onChange={(event) => updateRule(rule.id, "mode", event.target.value as RulePetMode)}
-            >
+            <select value={rule.mode} onChange={(event) => updateRule(rule.id, "mode", event.target.value as RulePetMode)}>
               <option value="default">默认播放</option>
               <option value="energetic">活跃动画</option>
               <option value="sleepy">安静动画</option>
@@ -189,11 +180,10 @@ export function SettingsPanel({ settings, onClose, onSave }: SettingsPanelProps)
         <button className="control-button" onClick={onClose}>
           取消
         </button>
-        <button className="control-button primary" onClick={save} disabled={isSaving}>
+        <button className="control-button is-active" onClick={save} disabled={isSaving}>
           {isSaving ? "保存中..." : "保存"}
         </button>
       </div>
-    </aside>
+    </section>
   );
 }
-

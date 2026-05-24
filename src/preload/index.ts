@@ -32,6 +32,8 @@ const api: MusicPetApi = {
     }
   },
   ui: {
+    openSettings: () => ipcRenderer.invoke("ui:openSettings") as Promise<void>,
+    closeSettings: () => ipcRenderer.invoke("ui:closeSettings") as Promise<void>,
     onMenuAction: (listener) => {
       const wrappedListener = (_event: Electron.IpcRendererEvent, action: "open-settings") => listener(action);
       ipcRenderer.on("ui:menu-action", wrappedListener);
