@@ -1,5 +1,6 @@
 interface ControlBarProps {
   visible: boolean;
+  status: "playing" | "paused" | "stopped" | "unknown";
   canGoPrevious: boolean;
   canPlayPause: boolean;
   canGoNext: boolean;
@@ -9,20 +10,85 @@ interface ControlBarProps {
   onOpenSettings: () => void;
 }
 
+function PreviousIcon() {
+  return (
+    <svg className="control-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M8 7v10" />
+      <path d="M17 7l-6 5 6 5V7Z" />
+    </svg>
+  );
+}
+
+function NextIcon() {
+  return (
+    <svg className="control-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M16 7v10" />
+      <path d="M7 7l6 5-6 5V7Z" />
+    </svg>
+  );
+}
+
+function PlayIcon() {
+  return (
+    <svg className="control-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M9 7l8 5-8 5V7Z" />
+    </svg>
+  );
+}
+
+function PauseIcon() {
+  return (
+    <svg className="control-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M9 7v10" />
+      <path d="M15 7v10" />
+    </svg>
+  );
+}
+
+function SettingsIcon() {
+  return (
+    <svg className="control-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M8 5.5h8l4 6.5l-4 6.5H8L4 12l4-6.5Z" />
+      <circle cx="12" cy="12" r="2.2" />
+    </svg>
+  );
+}
+
 export function ControlBar(props: ControlBarProps) {
+  const isPaused = props.status === "paused";
+  const playPauseLabel = isPaused ? "播放" : "暂停";
+
   return (
     <div className={`control-bar no-drag ${props.visible ? "is-visible" : ""}`}>
-      <button className="control-button no-drag" onClick={props.onPrevious}>
-        上一首
+      <button
+        className="control-button control-button-icon no-drag"
+        onClick={props.onPrevious}
+        disabled={!props.canGoPrevious}
+        aria-label="上一首"
+        title="上一首"
+      >
+        <PreviousIcon />
       </button>
-      <button className="control-button primary no-drag" onClick={props.onPlayPause}>
-        播放/暂停
+      <button
+        className={`control-button control-button-icon no-drag ${isPaused ? "is-active" : ""}`}
+        onClick={props.onPlayPause}
+        disabled={!props.canPlayPause}
+        aria-label={playPauseLabel}
+        title={playPauseLabel}
+      >
+        {isPaused ? <PlayIcon /> : <PauseIcon />}
       </button>
-      <button className="control-button no-drag" onClick={props.onNext}>
-        下一首
+      <button
+        className="control-button control-button-icon no-drag"
+        onClick={props.onNext}
+        disabled={!props.canGoNext}
+        aria-label="下一首"
+        title="下一首"
+      >
+        <NextIcon />
       </button>
-      <button className="control-button no-drag" onClick={props.onOpenSettings}>
-        设置
+      <button className="control-button control-button-icon no-drag" onClick={props.onOpenSettings} aria-label="设置" title="设置">
+        <SettingsIcon />
       </button>
     </div>
   );

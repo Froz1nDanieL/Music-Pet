@@ -7,8 +7,6 @@ export interface MediaTrack {
   artworkDataUrl: string | null;
   sourceAppId: string;
   sourceAppName: string;
-  positionMs: number;
-  durationMs: number;
 }
 
 export interface MediaSnapshot {
@@ -40,4 +38,3 @@ export function createDisconnectedSnapshot(errorMessage: string | null = null): 
     errorMessage
   };
 }
-

@@ -36,7 +36,4 @@ public sealed class MediaTrack
     public string? ArtworkDataUrl { get; init; }
     public string SourceAppId { get; init; } = string.Empty;
     public string SourceAppName { get; init; } = string.Empty;
-    public double PositionMs { get; init; }
-    public double DurationMs { get; init; }
 }
-

@@ -39,7 +39,6 @@ export default function App() {
 
   const animation = derivePetAnimation(media, settings.musicRules);
   const controlBarVisible = settings.controlBarMode === "always" || isHovered;
-  const currentTitle = media.track?.title || "Music Pixel Pet";
 
   return (
     <main
@@ -51,14 +50,13 @@ export default function App() {
 
       <PetSurface
         animationId={animation}
-        title={currentTitle}
-        connected={media.connected}
         onDoubleClick={() => window.musicPet.media.playPause()}
         onWheelVolume={(delta) => window.musicPet.media.adjustVolume(delta)}
       />
 
       <ControlBar
         visible={controlBarVisible}
+        status={media.status}
         canGoPrevious={media.canGoPrevious}
         canPlayPause={media.canPlayPause}
         canGoNext={media.canGoNext}

@@ -17,6 +17,7 @@ public sealed class MediaSessionWatcher
     private GlobalSystemMediaTransportControlsSession? _activeSession;
     private IReadOnlyList<string> _playerWhitelist = new[] { "cloudmusic", "qqmusic" };
     private readonly SemaphoreSlim _refreshLock = new(1, 1);
+    private readonly CancellationTokenSource _pollingCancellation = new();
     private MediaSnapshot? _lastConnectedSnapshot;
     private DateTimeOffset? _lastCommandIssuedAt;
 
@@ -33,6 +34,7 @@ public sealed class MediaSessionWatcher
 
         await WriteAsync(new HelperEvent { Type = "ready" });
         await RefreshAsync();
+        _ = PollSnapshotAsync(_pollingCancellation.Token);
     }
 
     public async Task HandleRequestAsync(HelperRequest request)
@@ -70,11 +72,6 @@ public sealed class MediaSessionWatcher
     }
 
     private async void OnMediaPropertiesChanged(GlobalSystemMediaTransportControlsSession sender, MediaPropertiesChangedEventArgs args)
-    {
-        await PublishSnapshotAsync();
-    }
-
-    private async void OnTimelinePropertiesChanged(GlobalSystemMediaTransportControlsSession sender, TimelinePropertiesChangedEventArgs args)
     {
         await PublishSnapshotAsync();
     }
@@ -137,7 +134,6 @@ public sealed class MediaSessionWatcher
 
         session.PlaybackInfoChanged += OnPlaybackInfoChanged;
         session.MediaPropertiesChanged += OnMediaPropertiesChanged;
-        session.TimelinePropertiesChanged += OnTimelinePropertiesChanged;
     }
 
     private void DetachSessionEvents(GlobalSystemMediaTransportControlsSession? session)
@@ -149,7 +145,6 @@ public sealed class MediaSessionWatcher
 
         session.PlaybackInfoChanged -= OnPlaybackInfoChanged;
         session.MediaPropertiesChanged -= OnMediaPropertiesChanged;
-        session.TimelinePropertiesChanged -= OnTimelinePropertiesChanged;
     }
 
     private async Task PublishSnapshotAsync()
@@ -183,27 +178,28 @@ public sealed class MediaSessionWatcher
 
             var mediaProperties = await _activeSession.TryGetMediaPropertiesAsync();
             var playbackInfo = _activeSession.GetPlaybackInfo();
-            var timeline = _activeSession.GetTimelineProperties();
             var sourceAppId = _activeSession.SourceAppUserModelId;
+            var status = ToPlaybackStatus(playbackInfo.PlaybackStatus);
+            var title = mediaProperties.Title ?? string.Empty;
+            var artist = mediaProperties.Artist ?? string.Empty;
+            var album = mediaProperties.AlbumTitle ?? string.Empty;
 
             return new MediaSnapshot
             {
                 Connected = true,
                 ActivePlayer = NormalizePlayerName(sourceAppId),
-                Status = ToPlaybackStatus(playbackInfo.PlaybackStatus),
+                Status = status,
                 CanPlayPause = playbackInfo.Controls.IsPlayPauseToggleEnabled,
                 CanGoNext = playbackInfo.Controls.IsNextEnabled,
                 CanGoPrevious = playbackInfo.Controls.IsPreviousEnabled,
                 Track = new MediaTrack
                 {
-                    Title = mediaProperties.Title ?? string.Empty,
-                    Artist = mediaProperties.Artist ?? string.Empty,
-                    Album = mediaProperties.AlbumTitle ?? string.Empty,
+                    Title = title,
+                    Artist = artist,
+                    Album = album,
                     ArtworkDataUrl = await TryReadArtworkAsync(mediaProperties.Thumbnail),
                     SourceAppId = sourceAppId,
-                    SourceAppName = NormalizePlayerName(sourceAppId),
-                    PositionMs = timeline.Position.TotalMilliseconds,
-                    DurationMs = Math.Max(0, (timeline.EndTime - timeline.StartTime).TotalMilliseconds)
+                    SourceAppName = NormalizePlayerName(sourceAppId)
                 }
             };
         }
@@ -310,6 +306,21 @@ public sealed class MediaSessionWatcher
                 await RefreshAsync();
             }
         });
+    }
+
+    private async Task PollSnapshotAsync(CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+
+        while (await timer.WaitForNextTickAsync(cancellationToken))
+        {
+            if (_activeSession is null)
+            {
+                continue;
+            }
+
+            await PublishSnapshotAsync();
+        }
     }
 
     private static string NormalizePlayerName(string sourceAppId)
