@@ -56,38 +56,25 @@ function SettingsIcon() {
 
 export function ControlBar(props: ControlBarProps) {
   const isPaused = props.status === "paused";
-  const playPauseLabel = isPaused ? "播放" : "暂停";
+  const playPauseLabel = isPaused ? "Play" : "Pause";
 
   return (
     <div className={`control-bar no-drag ${props.visible ? "is-visible" : ""}`}>
-      <button
-        className="control-button control-button-icon no-drag"
-        onClick={props.onPrevious}
-        disabled={!props.canGoPrevious}
-        aria-label="上一首"
-        title="上一首"
-      >
+      <button className="control-button control-button-icon no-drag" onClick={props.onPrevious} aria-label="Previous" title="Previous">
         <PreviousIcon />
       </button>
       <button
         className={`control-button control-button-icon no-drag ${isPaused ? "is-active" : ""}`}
         onClick={props.onPlayPause}
-        disabled={!props.canPlayPause}
         aria-label={playPauseLabel}
         title={playPauseLabel}
       >
         {isPaused ? <PlayIcon /> : <PauseIcon />}
       </button>
-      <button
-        className="control-button control-button-icon no-drag"
-        onClick={props.onNext}
-        disabled={!props.canGoNext}
-        aria-label="下一首"
-        title="下一首"
-      >
+      <button className="control-button control-button-icon no-drag" onClick={props.onNext} aria-label="Next" title="Next">
         <NextIcon />
       </button>
-      <button className="control-button control-button-icon no-drag" onClick={props.onOpenSettings} aria-label="设置" title="设置">
+      <button className="control-button control-button-icon no-drag" onClick={props.onOpenSettings} aria-label="Settings" title="Settings">
         <SettingsIcon />
       </button>
     </div>

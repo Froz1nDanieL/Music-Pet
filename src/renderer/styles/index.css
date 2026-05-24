@@ -110,8 +110,16 @@ select {
   color: var(--muted);
 }
 
-.status-waveform {
+.status-bottomline {
   margin-top: 10px;
+  height: 22px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.status-waveform {
   height: 22px;
   display: flex;
   align-items: flex-end;
@@ -135,6 +143,24 @@ select {
 
 .status-waveform.is-paused .status-wave-bar {
   background: #8a8a8a;
+}
+
+.status-volume {
+  width: 58px;
+  height: 4px;
+  margin-bottom: 1px;
+  border-radius: 999px;
+  background: #deded8;
+  overflow: hidden;
+}
+
+.status-volume-fill {
+  display: block;
+  width: calc(var(--volume-level, 0.56) * 100%);
+  height: 100%;
+  border-radius: inherit;
+  background: #242424;
+  transition: width 120ms ease;
 }
 
 .pet-stage {

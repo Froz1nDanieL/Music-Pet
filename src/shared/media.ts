@@ -14,6 +14,7 @@ export interface MediaSnapshot {
   activePlayer: string | null;
   status: PlaybackStatus;
   track: MediaTrack | null;
+  volumeLevel: number;
   canPlayPause: boolean;
   canGoNext: boolean;
   canGoPrevious: boolean;
@@ -31,6 +32,7 @@ export function createDisconnectedSnapshot(errorMessage: string | null = null): 
     activePlayer: null,
     status: "unknown",
     track: null,
+    volumeLevel: 0,
     canPlayPause: false,
     canGoNext: false,
     canGoPrevious: false,

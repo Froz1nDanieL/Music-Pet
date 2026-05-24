@@ -23,8 +23,7 @@ internal static class VolumeController
 
         for (var index = 0; index < steps; index += 1)
         {
-            keybd_event(key, 0, 0, UIntPtr.Zero);
-            keybd_event(key, 0, KeyUpFlag, UIntPtr.Zero);
+            PressKey(key);
         }
     }
 

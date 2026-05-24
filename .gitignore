@@ -5,5 +5,5 @@ release/
 .runtime/
 native-helper/**/bin/
 native-helper/**/obj/
-release-flat/
+release-tmp/
 .tmp/

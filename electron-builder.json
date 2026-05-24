@@ -2,7 +2,7 @@
   "appId": "com.musicpixelpet.app",
   "productName": "Music Pixel Pet",
   "directories": {
-    "output": "release"
+    "output": "release-tmp"
   },
   "files": [
     "dist/**/*",

@@ -172,6 +172,7 @@ public sealed class MediaSessionWatcher
                 return new MediaSnapshot
                 {
                     Connected = false,
+                    VolumeLevel = SystemVolumeReader.GetMasterVolumeLevel(),
                     ErrorMessage = "当前没有命中白名单的播放器会话。"
                 };
             }
@@ -189,6 +190,7 @@ public sealed class MediaSessionWatcher
                 Connected = true,
                 ActivePlayer = NormalizePlayerName(sourceAppId),
                 Status = status,
+                VolumeLevel = SystemVolumeReader.GetMasterVolumeLevel(),
                 CanPlayPause = playbackInfo.Controls.IsPlayPauseToggleEnabled,
                 CanGoNext = playbackInfo.Controls.IsNextEnabled,
                 CanGoPrevious = playbackInfo.Controls.IsPreviousEnabled,
@@ -208,6 +210,7 @@ public sealed class MediaSessionWatcher
             return new MediaSnapshot
             {
                 Connected = false,
+                VolumeLevel = SystemVolumeReader.GetMasterVolumeLevel(),
                 ErrorMessage = exception.Message
             };
         }
@@ -223,6 +226,8 @@ public sealed class MediaSessionWatcher
         if (command.Equals("adjustVolume", StringComparison.OrdinalIgnoreCase))
         {
             VolumeController.AdjustMasterVolume(delta ?? 0);
+            await Task.Delay(80);
+            await PublishSnapshotAsync();
             return;
         }
 
@@ -284,6 +289,7 @@ public sealed class MediaSessionWatcher
             ActivePlayer = _lastConnectedSnapshot.ActivePlayer,
             Status = _lastConnectedSnapshot.Status,
             Track = _lastConnectedSnapshot.Track,
+            VolumeLevel = SystemVolumeReader.GetMasterVolumeLevel(),
             CanPlayPause = _lastConnectedSnapshot.CanPlayPause,
             CanGoNext = _lastConnectedSnapshot.CanGoNext,
             CanGoPrevious = _lastConnectedSnapshot.CanGoPrevious,

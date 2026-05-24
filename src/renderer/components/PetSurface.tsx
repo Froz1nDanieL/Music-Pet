@@ -3,7 +3,6 @@ import type { PetAnimationId } from "@shared/pet";
 interface PetSurfaceProps {
   animationId: PetAnimationId;
   onDoubleClick: () => void;
-  onWheelVolume: (delta: number) => void;
 }
 
 export function PetSurface(props: PetSurfaceProps) {
@@ -12,10 +11,6 @@ export function PetSurface(props: PetSurfaceProps) {
       <div
         className="pet-hitbox"
         onDoubleClick={props.onDoubleClick}
-        onWheel={(event) => {
-          event.preventDefault();
-          props.onWheelVolume(event.deltaY > 0 ? -1 : 1);
-        }}
       >
         <div className={`pet-sprite pet-${props.animationId}`} aria-label="music pixel pet" />
       </div>

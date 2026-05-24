@@ -56,12 +56,15 @@ function PetWindowApp() {
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      <NowPlayingCard media={media} />
+      <NowPlayingCard
+        media={media}
+        volumeEnabled={settings.wheelVolumeEnabled}
+        onWheelVolume={(delta) => window.musicPet.media.adjustVolume(delta)}
+      />
 
       <PetSurface
         animationId={animation}
         onDoubleClick={() => window.musicPet.media.playPause()}
-        onWheelVolume={(delta) => window.musicPet.media.adjustVolume(delta)}
       />
 
       <ControlBar

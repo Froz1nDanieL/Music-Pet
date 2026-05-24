@@ -21,6 +21,7 @@ public sealed class MediaSnapshot
     public string? ActivePlayer { get; init; }
     public string Status { get; init; } = "unknown";
     public MediaTrack? Track { get; init; }
+    public double VolumeLevel { get; init; }
     public bool CanPlayPause { get; init; }
     public bool CanGoNext { get; init; }
     public bool CanGoPrevious { get; init; }
