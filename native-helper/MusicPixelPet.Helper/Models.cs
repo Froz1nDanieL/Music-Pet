@@ -1,5 +1,6 @@
 namespace MusicPixelPet.Helper;
 
+// Electron 主进程发给 Helper 的请求模型。
 public sealed class HelperRequest
 {
     public string Type { get; set; } = string.Empty;
@@ -8,6 +9,7 @@ public sealed class HelperRequest
     public int? Delta { get; set; }
 }
 
+// Helper 写回 Electron 主进程的事件模型。
 public sealed class HelperEvent
 {
     public string Type { get; init; } = string.Empty;
@@ -15,6 +17,7 @@ public sealed class HelperEvent
     public string? Message { get; init; }
 }
 
+// 当前播放器状态快照，字段名会按 camelCase 序列化给前端。
 public sealed class MediaSnapshot
 {
     public bool Connected { get; init; }
@@ -29,6 +32,7 @@ public sealed class MediaSnapshot
     public string? ErrorMessage { get; init; }
 }
 
+// 当前曲目信息，来源于 Windows SMTC 媒体属性。
 public sealed class MediaTrack
 {
     public string Title { get; init; } = string.Empty;
